@@ -11,6 +11,9 @@ const STATE_FILE = process.env.STATE_FILE || './state.json';
 const OUTPUT_MODE = process.env.OUTPUT_MODE || 'stdout';
 const WEBHOOK_URL = process.env.WEBHOOK_URL || '';
 const WEBHOOK_BEARER_TOKEN = process.env.WEBHOOK_BEARER_TOKEN || '';
+const HOOK_CHANNEL = process.env.HOOK_CHANNEL || 'telegram';
+const HOOK_TO = process.env.HOOK_TO || '';
+const REVIEW_LANGUAGE = process.env.REVIEW_LANGUAGE || 'pt-BR';
 const REPO_ALLOWLIST = new Set(
   (process.env.REPO_ALLOWLIST || '')
     .split(',')
@@ -144,14 +147,6 @@ async function main() {
   await pollOnce();
   setInterval(() => {
     pollOnce().catch((err) => console.error('[poll]', err.message));
-  }, POLL_INTERVAL_MS);
-}
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
-llOnce().catch((err) => console.error('[poll]', err.message));
   }, POLL_INTERVAL_MS);
 }
 
