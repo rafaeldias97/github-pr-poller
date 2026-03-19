@@ -11,6 +11,9 @@ const STATE_FILE = process.env.STATE_FILE || './state.json';
 const OUTPUT_MODE = process.env.OUTPUT_MODE || 'stdout';
 const WEBHOOK_URL = process.env.WEBHOOK_URL || '';
 const WEBHOOK_BEARER_TOKEN = process.env.WEBHOOK_BEARER_TOKEN || '';
+const HOOK_CHANNEL = process.env.HOOK_CHANNEL || 'telegram';
+const HOOK_TO = process.env.HOOK_TO || '';
+const REVIEW_LANGUAGE = process.env.REVIEW_LANGUAGE || 'pt-BR';
 const REPO_ALLOWLIST = new Set(
   (process.env.REPO_ALLOWLIST || '')
     .split(',')
@@ -100,9 +103,9 @@ async function emit(event) {
           agentId: 'main',
           wakeMode: 'now',
           deliver: true,
-          channel: 'telegram',
-          to: '821532571',
-          message: `Novo evento de PR detectado. Analise este pull request e responda em português do Brasil com este formato exato: título, link, resumo da descrição, possíveis problemas, comentários sugeridos, e uma linha final pedindo minha decisão (aprovar, não aprovar, comentar, não comentar). Seja objetivo e útil.\n\nRepo: ${event.repo}\nRazão: ${event.reason}\nTítulo: ${event.subjectTitle}\nPR: ${event.prUrl}`,
+          channel: HOOK_CHANNEL,
+          to: HOOK_TO || undefined,
+          message: `Novo evento de PR detectado. Analise este pull request e responda em ${REVIEW_LANGUAGE} com este formato exato: título, link, resumo da descrição, possíveis problemas, comentários sugeridos, e uma linha final pedindo minha decisão (aprovar, não aprovar, comentar, não comentar). Seja objetivo e útil.\n\nRepo: ${event.repo}\nRazão: ${event.reason}\nTítulo: ${event.subjectTitle}\nPR: ${event.prUrl}`,
         }
       : event;
 
