@@ -34,6 +34,9 @@ Useful env:
 - `REPO_ALLOWLIST`: optional comma-separated allowlist
 - `WEBHOOK_URL`: optional HTTP endpoint to receive alert JSON
 - `WEBHOOK_BEARER_TOKEN`: optional bearer token for the webhook endpoint
+- `HOOK_CHANNEL`: delivery channel when posting to OpenClaw `/hooks/agent` (default `telegram`)
+- `HOOK_TO`: recipient/chat id for the hook delivery target
+- `REVIEW_LANGUAGE`: language instruction injected into the AI review prompt (default `pt-BR`)
 
 ## Output shape
 

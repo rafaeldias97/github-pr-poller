@@ -100,9 +100,9 @@ async function emit(event) {
           agentId: 'main',
           wakeMode: 'now',
           deliver: true,
-          channel: 'telegram',
-          to: '821532571',
-          message: `Novo evento de PR detectado. Analise este pull request e responda em português do Brasil com este formato exato: título, link, resumo da descrição, possíveis problemas, comentários sugeridos, e uma linha final pedindo minha decisão (aprovar, não aprovar, comentar, não comentar). Seja objetivo e útil.\n\nRepo: ${event.repo}\nRazão: ${event.reason}\nTítulo: ${event.subjectTitle}\nPR: ${event.prUrl}`,
+          channel: HOOK_CHANNEL,
+          to: HOOK_TO || undefined,
+          message: `Novo evento de PR detectado. Analise este pull request e responda em ${REVIEW_LANGUAGE} com este formato exato: título, link, resumo da descrição, possíveis problemas, comentários sugeridos, e uma linha final pedindo minha decisão (aprovar, não aprovar, comentar, não comentar). Seja objetivo e útil.\n\nRepo: ${event.repo}\nRazão: ${event.reason}\nTítulo: ${event.subjectTitle}\nPR: ${event.prUrl}`,
         }
       : event;
 
@@ -144,6 +144,14 @@ async function main() {
   await pollOnce();
   setInterval(() => {
     pollOnce().catch((err) => console.error('[poll]', err.message));
+  }, POLL_INTERVAL_MS);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+llOnce().catch((err) => console.error('[poll]', err.message));
   }, POLL_INTERVAL_MS);
 }
 
