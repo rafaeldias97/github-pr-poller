@@ -10,6 +10,7 @@ const POLL_INTERVAL_MS = Number(process.env.POLL_INTERVAL_MS || 600_000);
 const STATE_FILE = process.env.STATE_FILE || './state.json';
 const OUTPUT_MODE = process.env.OUTPUT_MODE || 'stdout';
 const WEBHOOK_URL = process.env.WEBHOOK_URL || '';
+const WEBHOOK_BEARER_TOKEN = process.env.WEBHOOK_BEARER_TOKEN || '';
 const REPO_ALLOWLIST = new Set(
   (process.env.REPO_ALLOWLIST || '')
     .split(',')
@@ -88,10 +89,27 @@ async function emit(event) {
   }
 
   if (WEBHOOK_URL) {
+    const headers = { 'content-type': 'application/json' };
+    if (WEBHOOK_BEARER_TOKEN) {
+      headers.Authorization = `Bearer ${WEBHOOK_BEARER_TOKEN}`;
+    }
+
+    const payload = WEBHOOK_URL.includes('/hooks/agent')
+      ? {
+          name: 'GitHub PR Poller',
+          agentId: 'main',
+          wakeMode: 'now',
+          deliver: true,
+          channel: 'telegram',
+          to: '821532571',
+          message: `Novo evento de PR detectado. Analise este pull request e responda em português do Brasil com este formato exato: título, link, resumo da descrição, possíveis problemas, comentários sugeridos, e uma linha final pedindo minha decisão (aprovar, não aprovar, comentar, não comentar). Seja objetivo e útil.\n\nRepo: ${event.repo}\nRazão: ${event.reason}\nTítulo: ${event.subjectTitle}\nPR: ${event.prUrl}`,
+        }
+      : event;
+
     const res = await fetch(WEBHOOK_URL, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(event),
+      headers,
+      body: JSON.stringify(payload),
     });
 
     if (!res.ok) {
